@@ -2,42 +2,29 @@
 {
     internal class Berechner
     {
-               
-        public static void BerechneMitWerten() //Berechnet mit der angegebenen Pausenzeit 
+        //public static void BerechneMitWerten(TimeOnly Startzeitpunkt, TimeSpan pausenlaenge, TimeOnly heimgehzeit)
+        //{
+        //
+        //}
+
+        public static void BerechneMitWerten(TimeOnly arbeitsbeginn, TimeOnly pausenzeitpunkt, TimeSpan pausenlaenge, Boolean istPauschaleBerechnung) //Berechnet mit der angegebenen Pausenzeit 
         {
             //verhindert berechnung, falls die benötigten werte leer sind
-            if (Zeitrechner.Speicher[0].Equals(Zeitrechner.standard) || Zeitrechner.Speicher[1].Equals(Zeitrechner.standard) || Zeitrechner.Speicher[2].Equals(Zeitrechner.standard))
+            if (arbeitsbeginn.Equals(Zeitrechner.standard) || pausenlaenge.Equals(Zeitrechner.nullMinuten))
             {
                 Thread.Sleep(300);
                 Console.WriteLine("Die Berechnung ist nicht möglich, sie haben nicht genügend Zeitangaben gemacht. Sie können alternativ mit Pauschalwerten rechnen.");
                 return;
             }
-            
-            //läd die zeiten aus dem Speicher
-            TimeOnly berechnungszeit = Zeitrechner.Speicher[0];
-            TimeOnly pausenbeginn = Zeitrechner.Speicher[1];
-            TimeOnly pausenende = Zeitrechner.Speicher[2];
 
-            //Berechnet die Pausenlänge
-            TimeSpan pausenlaenge = BerechnePausenlaenge();
+            PausenzeitpunktUeberpruefenAusgeben(arbeitsbeginn, pausenzeitpunkt);
+
+            if (!istPauschaleBerechnung)
             Console.WriteLine("Du hast " + pausenlaenge + " Minuten pause gemacht");
 
             //Arbeitsbeginn wird zur einfachen berechnung um pausenzeit nach hinten verschoben
-            TimeOnly ArbeitsbeginnUndPause = berechnungszeit.Add(+pausenlaenge);
-            TimeOnly spätesterZeitpunktPause = berechneZeitpunktPause();
-
-            if (pausenbeginn > spätesterZeitpunktPause)
-            {
-                if(Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
-                {
-                    Console.WriteLine("Die Zeitbuchuchung so ist ungültig! Du musst bereits nach 4,5 Stunden Pause machen");
-                }
-                else{
-                    Console.WriteLine("Die Zeitbuchuchung so ist ungültig! Du musst bereits nach 6 stunden Pause machen");
-                }
-
-                Console.WriteLine("Du hättest spätestens um" + spätesterZeitpunktPause + " eine halbe Stunde Pause machen müssen ");
-            }
+            TimeOnly ArbeitsbeginnUndPause = arbeitsbeginn.Add(+pausenlaenge);
+            
 
             //Gibt an wann die Regelarbeitszeit erreicht ist
             TimeOnly ZeitpunktRegelarbeitszeitErreicht = ArbeitsbeginnUndPause.Add(Zeitrechner.regelarbeitszeit);
@@ -125,10 +112,10 @@
         }
 
         //Methoden zur Pause 
-        public static void AusgabeBerechneZeitpunktPause()  //Gibt den spätesten Zeitpunkt aus, wann eine Pause gemacht werden muss
+        public static void AusgabeBerechneZeitpunktPause(TimeOnly arbeitsbeginn)  //Gibt den spätesten Zeitpunkt aus, wann eine Pause gemacht werden muss
         {
             //Berechnet den spätesten Pausenzeitpunkt und gibt ihn auf der Konsole aus 
-            TimeOnly zeitpunktPause = berechneZeitpunktPause();
+            TimeOnly zeitpunktPause = BerechneZeitpunktPause(arbeitsbeginn);
             if (zeitpunktPause.Equals(Zeitrechner.standard))
             {
                 Console.WriteLine("\nDu musst heute keine Pause machen, da der Zeitpunkt nach der Erlaubten Arbeitszeit wäre!\n");
@@ -137,19 +124,16 @@
             Console.WriteLine("Du musst spätestens um " + zeitpunktPause + " Uhr eine Pause machen");
         }
 
-        public static TimeOnly berechneZeitpunktPause() //Berechnet den Zeitpunkt wann spätestens eine Pause gemacht werden muss (4,5 Stunden bzw. 6 Stunden)
+        public static TimeOnly BerechneZeitpunktPause(TimeOnly arbeitsbeginn) //Berechnet den Zeitpunkt wann spätestens eine Pause gemacht werden muss (4,5 Stunden bzw. 6 Stunden)
         {   
-
             try
             {
-                if (Zeitrechner.Speicher[0].Equals(Zeitrechner.standard))
+                if (arbeitsbeginn.Equals(Zeitrechner.standard))
                 {
                     Console.WriteLine("Du hast Keine Ankunftszeit eingegeben! Damit ist die Berechnung unmöglich!");
-                    throw new ArgumentException();
+                    throw new ArgumentException("Keine Ankunftszeit angegeben!");
                     
                 }
-
-                TimeOnly arbeitsbeginn = Zeitrechner.Speicher[0];
 
                 if (Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
                 {
@@ -182,23 +166,43 @@
             }
         }
 
-        public static TimeSpan BerechnePausenlaenge()
-        {
-            return BerechnePausenlaenge(Zeitrechner.Speicher[1], Zeitrechner.Speicher[2]);
-        }
+        //public static TimeSpan BerechnePausenlaenge()
+        //{
+        //    return BerechnePausenlaenge(Zeitrechner.Speicher[1], Zeitrechner.Speicher[2]);
+        //}
 
-        public static TimeSpan BerechnePausenlaenge(TimeOnly pausenbeginn, TimeOnly pausenende) //Berechnet die Pausenlänge 
+        public static TimeSpan BerechnePausenlaenge(TimeOnly pausenbeginn, TimeOnly pausenende) //Berechnet die Pausenlänge, wenn valide zeiten eingegeben werden 
         {
+            if ((pausenbeginn.Equals(Zeitrechner.standard) || pausenende.Equals(Zeitrechner.standard))){
+                return Zeitrechner.nullMinuten;
+            }
             return pausenende - pausenbeginn;
         }
 
-        public static TimeOnly BerechneArbeitsbeginnUndPause()
+        public static TimeOnly BerechneArbeitsbeginnUndPause(TimeOnly ankunftszeit, TimeSpan pausenlaenge)
         {
-            return Zeitrechner.Speicher[0].Add(+BerechnePausenlaenge());
+            return ankunftszeit.Add(pausenlaenge);
         }
 
+        public static void PausenzeitpunktUeberpruefenAusgeben(TimeOnly Arbeitsbeginn, TimeOnly pausenzeitpunkt)
+        {
+            TimeOnly spaetesterPausenzeitpunkt = BerechneZeitpunktPause(Arbeitsbeginn);
+            if (pausenzeitpunkt > spaetesterPausenzeitpunkt) //Auslagern auf Methode, die nur aufgerufen wird wenn nicht pauschal berechnet wird
+            {
+                if (Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
+                {
+                    Console.WriteLine("Die Zeitbuchuchung so ist ungültig! Du musst bereits nach 4,5 Stunden Pause machen");
+                }
+                else
+                {
+                    Console.WriteLine("Die Zeitbuchuchung so ist ungültig! Du musst bereits nach 6 stunden Pause machen");
+                }
+
+                Console.WriteLine("Du hättest spätestens um" + spaetesterPausenzeitpunkt + " eine halbe Stunde Pause machen müssen ");
+            }
+        }
         //Methoden zum Pauschalen Berechnen
-        public static void PauschalBerechnen30Minuten() //Berechnet den Pausenzeitpunkt mit einer Pauschalpausenlänge von 30 Minuten 
+        public static void PauschalBerechnen30Minuten(TimeOnly arbeitsbeginn) //Berechnet den Pausenzeitpunkt mit einer Pauschalpausenlänge von 30 Minuten 
         {
             //Würde ja theoretisch schon gehen da azubis auch gleitzeitkonto haben und nach 4,5 stunden nur 30 minuten und erst nach 6 stunden 60 minuten machen müssen
             if (Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
@@ -207,11 +211,11 @@
                 return;
             }
             Console.WriteLine("Die Pauschalberechnung mit 30 Minuten Pause wird durchgeführt\n");
-            PauschalBerechnen(Zeitrechner.Minuten30);
+            PauschalBerechnen(arbeitsbeginn, Zeitrechner.Minuten30);
 
         }
        
-        public static void PauschalBerechnen45Minuten() //Berechnet den Pausenzeitpunkt mit einer Pauschalpausenlänge von 45 Minuten 
+        public static void PauschalBerechnen45Minuten(TimeOnly arbeitsbeginn) //Berechnet den Pausenzeitpunkt mit einer Pauschalpausenlänge von 45 Minuten 
         {
             if (Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
             {
@@ -219,28 +223,26 @@
                 return;
             }
             Console.WriteLine("Die Pauschalberechnung mit 45 Minuten Pause wird durchgeführt\n");
-            PauschalBerechnen(Zeitrechner.Minuten45);
+            PauschalBerechnen(arbeitsbeginn, Zeitrechner.Minuten45);
         }
 
-        public static void PauschalBerechnen60Minuten() //Berechnet den Pausenzeitpunkt mit einer Pauschalpausenlänge von 60 Minuten
+        public static void PauschalBerechnen60Minuten(TimeOnly arbeitsbeginn) //Berechnet den Pausenzeitpunkt mit einer Pauschalpausenlänge von 60 Minuten
         {
             Console.WriteLine("Die Pauschalberechnung mit 60 Minuten Pause wird durchgeführt\n");
-            PauschalBerechnen(Zeitrechner.Minuten60);
+            PauschalBerechnen(arbeitsbeginn, Zeitrechner.Minuten60);
         }
 
-        public static void PauschalBerechnen(TimeSpan pausenlaenge) //Berechnet den Pausenzeitpunkt pauschal mit der Eingabelänge
+        public static void PauschalBerechnen(TimeOnly arbeitsbeginn, TimeSpan pausenlaenge) //Berechnet den Pausenzeitpunkt pauschal mit der Eingabelänge
         {
-            if (Zeitrechner.Speicher[0].Equals(Zeitrechner.standard))
+            if (arbeitsbeginn.Equals(Zeitrechner.standard))
             {
                 Console.WriteLine("Du hast keine Ankunftszeit eingegeben! Damit ist die berechnung unmöglich!\n");
                 return;
             }
 
-            TimeOnly arbeitsbeginn = Zeitrechner.Speicher[0];
+            AusgabeBerechneZeitpunktPause(arbeitsbeginn);
 
-            AusgabeBerechneZeitpunktPause();
-
-            TimeOnly ArbeitsbeginnUndPause = BerechneArbeitsbeginnUndPause();
+            TimeOnly ArbeitsbeginnUndPause = BerechneArbeitsbeginnUndPause(arbeitsbeginn, pausenlaenge);
 
             TimeOnly FrühstesArbeitsende = ArbeitsbeginnUndPause.Add(Zeitrechner.regelarbeitszeit);
             Console.WriteLine("Um " + FrühstesArbeitsende + " Uhr ist die Regelarbeitszeit erreicht");
@@ -329,46 +331,47 @@
 
         }
 
-        public static void ArbeitszeitBerechnen() //Berechnet die Arbeitszeit in Stunden
+        public static void ArbeitszeitBerechnen(TimeOnly arbeitsbeginn, TimeSpan pausenlaenge, TimeOnly heimgehzeit, Boolean istPauseAngegeben) //Berechnet die Arbeitszeit in Stunden
         {
             Console.WriteLine("Berechnen der Arbeitszeit gestartet!\n");
-            if (Zeitrechner.Speicher[0].Equals(Zeitrechner.standard) || Zeitrechner.Speicher[3].Equals(Zeitrechner.standard))
+            if (arbeitsbeginn.Equals(Zeitrechner.standard) || heimgehzeit.Equals(Zeitrechner.standard))
             {
                 Console.WriteLine("Die Berechnung ist nicht möglich! Es fehlen Angaben!");
                 return;
             }
-            else if (Zeitrechner.Speicher[1].Equals(Zeitrechner.standard) || Zeitrechner.Speicher[2].Equals(Zeitrechner.standard))
-            {
-                Console.WriteLine("Du keine Pause eingegeben. Damit ist die Berechnung nicht möglich.\n");
-                return;
-            }
+            //else if (Zeitrechner.Speicher[1].Equals(Zeitrechner.standard) || Zeitrechner.Speicher[2].Equals(Zeitrechner.standard))
+            //{
+            //    Console.WriteLine("Du keine Pause eingegeben. Damit ist die Berechnung nicht möglich.\n");
+            //    return;
+            //}
             else
             {
                 Console.WriteLine("Die Zeitberechnung wird durchgeführt!\n");
                 
                 //wiederholung. optimierung möglich? 
                 //läd die zeiten aus dem Speicher
-                TimeOnly ankunftszeit = Zeitrechner.Speicher[0];
-                TimeOnly pausenbeginn = Zeitrechner.Speicher[1];
-                TimeOnly pausenende = Zeitrechner.Speicher[2];
-                TimeOnly heimgehzeit = Zeitrechner.Speicher[3];
+                //TimeOnly ankunftszeit = Zeitrechner.Speicher[0];
+                //TimeOnly pausenbeginn = Zeitrechner.Speicher[1];
+                //TimeOnly pausenende = Zeitrechner.Speicher[2];
+                //TimeOnly heimgehzeit = Zeitrechner.Speicher[3];
 
                 //unnötig? da die zeiten bereits in der Eingabe überprüft werden 
-                if (IstAusserhalbArbeitszeitUeberprüfen(ankunftszeit) || IstAusserhalbArbeitszeitUeberprüfen(heimgehzeit))
+                if (IstAusserhalbArbeitszeitUeberprüfen(arbeitsbeginn) || IstAusserhalbArbeitszeitUeberprüfen(heimgehzeit))
                 {
                     Console.WriteLine("Die eingegebenen Zeitpunkte im Speicher sind außerhalb der möglichen Arbeitszeit");
                     return;
                 }
 
                 //Berechnet die Pausenlänge
-                TimeSpan pausenlaenge = BerechnePausenlaenge();
+                //TimeSpan pausenlaenge = BerechnePausenlaenge();
                 Console.WriteLine("Du hast " + pausenlaenge + " Minuten pause gemacht");
 
                 //Arbeitsbeginn wird zur einfachen berechnung um pausenzeit nach hinten verschoben
-                TimeOnly ArbeitsbeginnUndPause = BerechneArbeitsbeginnUndPause();
+                TimeOnly ArbeitsbeginnUndPause = BerechneArbeitsbeginnUndPause(arbeitsbeginn, pausenlaenge);
 
                 TimeSpan Arbeitslaenge = heimgehzeit - ArbeitsbeginnUndPause;
-                TimeSpan ZeitImUnternehmen = heimgehzeit - ankunftszeit;
+               
+                TimeSpan ZeitImUnternehmen = heimgehzeit - arbeitsbeginn;   //Entfernen??
 
 
                 Console.WriteLine("Arbeitszeit: " + Arbeitslaenge + " Stunden");
@@ -411,9 +414,5 @@
             }
             
         }
-
-
-
-
     }
 }

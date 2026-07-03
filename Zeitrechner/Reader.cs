@@ -2,7 +2,7 @@
 {
     internal class Reader
     {
-        public static int readMenueChoiceFromConsole()  //Liest die Menüwahl ein
+        public static int ReadMenueChoiceFromConsole()  //Liest die Menüwahl ein
         {
             try
             {
@@ -18,12 +18,12 @@
 
             catch (ArgumentOutOfRangeException){
                 Console.WriteLine("Diese Option gibt es nicht!");
-                return readMenueChoiceFromConsole();
+                return ReadMenueChoiceFromConsole();
             }
 
             catch (System.FormatException){
                 Console.WriteLine("Keine Valide eingabe!");
-                return readMenueChoiceFromConsole();
+                return ReadMenueChoiceFromConsole();
             }
             
             catch (Exception){
@@ -32,7 +32,7 @@
             }
         }
 
-        public static TimeOnly readTimeFromConsole()    //Liest die Zeit von der Konsole ein
+        public static TimeOnly ReadTimeFromConsole()    //Liest die Zeit von der Konsole ein
         { 
             try
             {
@@ -40,6 +40,7 @@
 
                 System.Console.Write("Uhrzeit in Stunden: ");
                 string stundeString = System.Console.ReadLine();
+                
 
                 if (stundeString == "exit" || stundeString == "Exit"){
                     System.Console.WriteLine("Gehe zurück zum Hauptmenü!");
@@ -72,7 +73,7 @@
                 if (Berechner.IstAusserhalbArbeitszeitUeberprüfen(eingeleseneZeit) == true){
                     Thread.Sleep(1000);
                     Console.WriteLine("Die Eingesesene Zeit ist Außerhalb deiner Möglichen Arbeitszeit! Bitte geben sie eine Gültige Zeit ein\n");
-                    return readTimeFromConsole();
+                    return ReadTimeFromConsole();
                 }
                 else{
                     Console.WriteLine("Einlesen Beendet!");
@@ -83,12 +84,12 @@
 
             catch (ArgumentOutOfRangeException){
                 Console.WriteLine("Sie haben keine Valide Zeit eingegeben! Versuchen sie es erneut\n");
-                return readTimeFromConsole();
+                return ReadTimeFromConsole();
             }
 
             catch (System.FormatException){
                 Console.WriteLine("Sie haben keine Valide Eigabe getätigt! Versuchen sie es erneut\n");
-                return readTimeFromConsole();
+                return ReadTimeFromConsole();
             }
 
             catch (Exception){

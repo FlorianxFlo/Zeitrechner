@@ -2,7 +2,7 @@
 {
     internal static class Settings
     {
-        private static TimeOnly[] PersistenterSpeicher = new TimeOnly[4];
+        private static readonly TimeOnly[] PersistenterSpeicher = new TimeOnly[4];
         internal enum Profilauswahl
         {
             Minderjaehrig,
@@ -11,7 +11,7 @@
         }
 
 
-        internal static Profilauswahl getSelectedProfile()
+        internal static Profilauswahl GetSelectedProfile()
         {
             return Profilauswahl.AzubiUndDuali;
         }
