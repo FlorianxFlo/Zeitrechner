@@ -2,16 +2,20 @@
 
 
 //Feature List:    
-//                  - Speicher soll speicherbar sein als datei! soll als Datenbak realisiert werden
+//                  - Speicher soll speicherbar sein als datei! soll als Json oder als Datenbank realisiert werden
 //                  - Speicher vom Letzten mal einlesen möglich machen!
-//                  - Config datei für globale, persistente einstellungen (Unter18, in ausbildung oder duali, Regelarbeitszeit
+//                  - Config datei für globale, persistente einstellungen (Unter18, in ausbildung oder duali, Regelarbeitszeit) implementieren
+//                  - Möglichkeit der änderung der Globalen einstellungen implementieren
 //                  - ?Genaue SAP berechnungen mit eingliedern?
-//                  - Ordentliche Beschreibungen und Doku
+//                  - Ordentliche Beschreibungen und Doku ( Tutorial Klasse implementieren)
 //                  - Wenn weniger als 4 stunden arbeitszeit dann ganzer gleitzeittag verbraucht (Mindestarbeitszeit)
 //                  - Kernarbeitszeiten checken lassen auch bei den oben. Mo bis Do: 9 bis 15 uhr Freitags: 9 bis 13 Uhr
+//                  - Wenn Zeitpunkt falsch eingegeben, dann nur das fehlende wieder eingeben müssen 
+
 //
 //                  Bugs
-//                  - Wenn exit geschriben wird dann wird Wert zurückgesetzt 
+//                  - Wenn exit geschriben wird dann wird Wert zurückgesetzt
+//                  
 
 
 //Erledigt:
@@ -22,7 +26,7 @@
 
 class Zeitrechner()
 {
-    //Grundkonfigurationen, Grundlegende Programmbausteine 
+    //Grundkonfigurationen, Grundlegende Programmbausteine  
     internal static TimeOnly[] Speicher = new TimeOnly[4];
     internal static TimeOnly standard = new TimeOnly(00, 00);
     internal static TimeOnly sechsUhr = new TimeOnly(6, 0);
@@ -40,17 +44,15 @@ class Zeitrechner()
     internal static TimeSpan Minuten60 = new TimeSpan(0, 60, 0);
     internal static TimeSpan regelarbeitszeit = new TimeSpan(7,36,0);
 
-    //Globale Config / Profil 
-    internal static bool ConfigDualiAktiv = true;
-    internal static bool ConfigANAktiv = false;
-    internal static bool ConfigMindJaehrigAktiv = false;
+    //Globale Config / Profil
 
-    internal static int Profil;
-    
+    internal static Settings.Profilauswahl Profil = Settings.getSelectedProfile(); //Am Programmstart entsprechendes Profil laden
+
+
     public static void MenueBefehleAusgeben()
     {
         //Gibt die Programmübersicht aus
-        System.Console.WriteLine("Vefügbahre Befehle: \n0: Beendet das Programm \n1: Ankunftszeit eingeben \n2: Pausenstartzeit eingeben \n3: Pausenendzeiteingeben \n4: Heimgehzeit eingeben \n5: Zeitberechnung durchführen \n6: Appsettings anpassen \n7: Speicherstand ausgeben \n8: Tutorial starten\n");
+        System.Console.WriteLine("Vefügbahre Befehle: \n0: Beendet das Programm \n1: Ankunftszeit eingeben \n2: Pausenstartzeit eingeben \n3: Pausenendzeiteingeben \n4: Heimgehzeit eingeben \n5: Zeitberechnung durchführen \n6: Appsettings anpassen \n7: Konsolenfenster leeren \n8: Tutorial starten\n");
     }
     
     protected static void SpeicherAusgeben()
@@ -190,7 +192,7 @@ class Zeitrechner()
         SpeicherAusgeben();
         
         Console.WriteLine("Die Berechnungsmöglichkeiten sind: ");
-        Console.WriteLine("0: Zurück zum Menü \n1: Mit angegebenen Pausenzeiten berechnen \n2: Pausenzeitpunkt berechnen \n3: Mit 30 Minuten Pauschal ausrechnen \n4: Mit 45 Minuten Pauschal Ausrechnen \n5: Arbeitslänge ausrechnen und überprüfen\n6: Mit 60 Minuten Pauschal Ausrechnen\n");
+        Console.WriteLine("0: Zurück zum Menü \n1: Mit angegebenen Pausenzeiten berechnen \n2: Pausenzeitpunkt berechnen \n3: Mit 30 Minuten Pauschal ausrechnen \n4: Mit 45 Minuten Pauschal Ausrechnen \n5: Arbeitslänge ausrechnen und überprüfen\n6: Mit 60 Minuten Pauschal Ausrechnen\n7: Konsolenfenster leeren \n");
         Console.WriteLine("Das Berechnungsmodul wurde gestartet!\n");
         int menueEingabeBerechnung;
         
@@ -231,13 +233,13 @@ class Zeitrechner()
                  case 6:
                     Berechner.PauschalBerechnen60Minuten();
                     break;
+                case 7:
+                    berechnungsmöglichkeitenAusgeben();
+                    break;
 
                 default:
                     Console.WriteLine("Keine Valide Möglichkeit eingegeben!");
                     break;
-
-
-
             }
         } while (menueEingabeBerechnung != 0);
     }
@@ -249,7 +251,6 @@ class Zeitrechner()
         Console.WriteLine("-----------------------------------");
         SpeicherAusgeben();
         MenueBefehleAusgeben();
-       // Settings.ProfilAusJsonLaden();
         while (true)
         {
             menueAufrufen(Speicher);
