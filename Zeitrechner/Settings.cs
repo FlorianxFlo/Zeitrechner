@@ -3,17 +3,21 @@
     internal static class Settings
     {
         private static TimeOnly[] PersistenterSpeicher = new TimeOnly[4];
-        private enum Profilauswahl
+        internal enum Profilauswahl
         {
             Minderjaehrig,
             AzubiUndDuali,
             Arbeitnehmer
         }
 
-        private static Profilauswahl GewähltesProfil = Profilauswahl.AzubiUndDuali;
+
+        internal static Profilauswahl getSelectedProfile()
+        {
+            return Profilauswahl.AzubiUndDuali;
+        }
 
         internal static int GetProfileAsInt() {
-            int Profil = (int)GewähltesProfil;
+            int Profil = (int)Zeitrechner.Profil;
             return Profil; 
         }
 
@@ -66,33 +70,33 @@
  //           }
         //}
 
-        public static void ProfilLaden()
-        {
-            Zeitrechner.ConfigMindJaehrigAktiv = false;
-            Zeitrechner.ConfigDualiAktiv = false;
-            Zeitrechner.ConfigANAktiv = false;
-            if (GetProfileAsInt().Equals(0))
-            {
-                Zeitrechner.ConfigMindJaehrigAktiv = true;
-                return;
-            }
-            else if (GetProfileAsInt().Equals(1))
-            { 
-                Zeitrechner.ConfigDualiAktiv = true;
-                return;
-            }
-            else if (GetProfileAsInt().Equals(1))
-            { 
-                Zeitrechner.ConfigANAktiv = true;
-                return;
-            }
-            else
-            {
-                Console.WriteLine("Ein Fehler ist aufgetreten! Es konnte Kein Profil geladen Werden! Es wird das Profil: Regulärer Arbeitnehmer geladen. Um dies zu ändern, passen sie die Appsettings an.");
-                Zeitrechner.ConfigANAktiv = true;
-                return;
-            }
-        }
+        //public static void ProfilLaden()
+        //{
+        //    Zeitrechner.ConfigMindJaehrigAktiv = false;
+        //    Zeitrechner.ConfigDualiAktiv = false;
+        //    Zeitrechner.ConfigANAktiv = false;
+        //    if (GetProfileAsInt().Equals(0))
+        //    {
+        //        Zeitrechner.ConfigMindJaehrigAktiv = true;
+        //        return;
+        //    }
+        //    else if (GetProfileAsInt().Equals(1))
+        //    { 
+        //        Zeitrechner.ConfigDualiAktiv = true;
+        //        return;
+        //    }
+        //    else if (GetProfileAsInt().Equals(1))
+        //    { 
+        //        Zeitrechner.ConfigANAktiv = true;
+        //        return;
+        //    }
+        //    else
+        //    {
+        //        Console.WriteLine("Ein Fehler ist aufgetreten! Es konnte Kein Profil geladen Werden! Es wird das Profil: Regulärer Arbeitnehmer geladen. Um dies zu ändern, passen sie die Appsettings an.");
+        //        Zeitrechner.ConfigANAktiv = true;
+        //        return;
+        //    }
+        //}
 
 
 
