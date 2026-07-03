@@ -1,16 +1,12 @@
-﻿using Microsoft.VisualBasic;
-using System.Runtime.InteropServices;
-
-namespace Zeitrechner
+﻿namespace Zeitrechner
 {
     internal class Berechner
     {
                
-        
         public static void BerechneMitWerten() //Berechnet mit der angegebenen Pausenzeit 
         {
             //verhindert berechnung, falls die benötigten werte leer sind
-            if (Zeitrechner.Speicher[0].Equals(Zeitrechner.standard) | Zeitrechner.Speicher[1].Equals(Zeitrechner.standard) | Zeitrechner.Speicher[2].Equals(Zeitrechner.standard))
+            if (Zeitrechner.Speicher[0].Equals(Zeitrechner.standard) || Zeitrechner.Speicher[1].Equals(Zeitrechner.standard) || Zeitrechner.Speicher[2].Equals(Zeitrechner.standard))
             {
                 Thread.Sleep(300);
                 Console.WriteLine("Die Berechnung ist nicht möglich, sie haben nicht genügend Zeitangaben gemacht. Sie können alternativ mit Pauschalwerten rechnen.");
@@ -23,7 +19,7 @@ namespace Zeitrechner
             TimeOnly pausenende = Zeitrechner.Speicher[2];
 
             //Berechnet die Pausenlänge
-            TimeSpan pausenlaenge = pausenende - pausenbeginn;
+            TimeSpan pausenlaenge = BerechnePausenlaenge();
             Console.WriteLine("Du hast " + pausenlaenge + " Minuten pause gemacht");
 
             //Arbeitsbeginn wird zur einfachen berechnung um pausenzeit nach hinten verschoben
@@ -32,7 +28,7 @@ namespace Zeitrechner
 
             if (pausenbeginn > spätesterZeitpunktPause)
             {
-                if(Zeitrechner.ConfigMindJaehrigAktiv == true)
+                if(Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
                 {
                     Console.WriteLine("Die Zeitbuchuchung so ist ungültig! Du musst bereits nach 4,5 Stunden Pause machen");
                 }
@@ -48,52 +44,63 @@ namespace Zeitrechner
             Console.WriteLine("Um " + ZeitpunktRegelarbeitszeitErreicht + " Uhr ist die Regelarbeitszeit erreicht");
 
             //Beendet die Berechnung da minderjährige nur 8 stunden arbeiten dürfen
-            if(Zeitrechner.ConfigMindJaehrigAktiv == true)
+            if(Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
             {
                 Console.WriteLine("Du darfst nur bis " + ArbeitsbeginnUndPause.Add(Zeitrechner.achtStunden) + " Uhr arbeiten!");
                 return;
             }
 
             //Berechnet wann 45 Minuten Pause Benötigt werden. 
-            TimeOnly ZeitBisLangePauseBenoetigt = ArbeitsbeginnUndPause.Add(Zeitrechner.NeunStunden);
+            TimeOnly ZeitpunktNeunStundenErreicht = ArbeitsbeginnUndPause.Add(Zeitrechner.NeunStunden);
 
             //Gibt die Uhrzeit aus, ab wann 45 Minuten Pause benötigt werden //Die Config müsste eigentlich egal sein hier aber bei Azubi nochmal anders 
-            if (pausenlaenge < Zeitrechner.Minuten45)
-            {
-                if (Zeitrechner.ConfigDualiAktiv == true && ZeitBisLangePauseBenoetigt >= Zeitrechner.achtzehnUhr)
-                {
-                    Console.WriteLine("Da du nicht länger als 18 Uhr arbeiten darfst kannst du die Arbeitszeit von 9 Stunden Nicht erreichen!\n");
-                }
-                else if (Zeitrechner.ConfigANAktiv == true && ZeitBisLangePauseBenoetigt >= Zeitrechner.zwanzigUhr)
-                {
-                    Console.WriteLine("Da du nicht Länger als 20 Uhr arbeiten darfst, kannst du die Arbeitszeit von 9 Stunden nicht erreichen!\n");
-                }
-                else
-                {
-                    Console.WriteLine("Wenn du Länger als " + ZeitBisLangePauseBenoetigt + " Uhr arbeitest musst du 45 Minuten Pause machen!\n");
-                }
+           
+            LangeArbeitszeitenAusgabe(ZeitpunktNeunStundenErreicht, 9);
+            if (IstAusserhalbArbeitszeitUeberprüfen(ZeitpunktNeunStundenErreicht)){
+                return;
             }
 
             TimeOnly ZeitZehnStundenErreicht = ArbeitsbeginnUndPause.Add(Zeitrechner.zehnStunden);
-            bool zeitpunktZuSpät = IstAusserhalbArbeitszeitUeberprüfen(ZeitZehnStundenErreicht);
-            if (Zeitrechner.ConfigDualiAktiv == true && zeitpunktZuSpät == true)
-            {
-                Console.WriteLine("Du kannst die Maximalarbeitszeit von 10 Stunden nicht erreichen da der Zeitpunkt nach 18 Uhr wäre");
-            }
-            else if (Zeitrechner.ConfigANAktiv == true && zeitpunktZuSpät == true)
-            {
-                Console.WriteLine("Du kannst die Maximalarbeitszeit von 10 Stunden nicht erreichen, da der Zeitpunkt nach 20 wäre");
-            }
-            else
-            {
-                Console.WriteLine("Du musst um " + ZeitZehnStundenErreicht + " Uhr gehen! dann ist die Maximalarbeitszeit von 10 Stunden erreicht");
-            }
-            return;
-                
+            LangeArbeitszeitenAusgabe(ZeitZehnStundenErreicht, 10);        
         }
 
+        internal static int UhrzeitArbeitsende()    //Gibt die Maxialarbeitszeit je Profil als int zurück
+        {
+            switch (Zeitrechner.Profil)
+            {
+                case Settings.Profilauswahl.Minderjaehrig: return 18;
+                case Settings.Profilauswahl.AzubiUndDuali: return 18;
+                case Settings.Profilauswahl.Arbeitnehmer: return 20;
+                default: return 0;
+            }
+        }
 
-        public static bool IstAusserhalbArbeitszeitUeberprüfen(TimeOnly zuUerberpruefendeZeit)
+        public static void LangeArbeitszeitenAusgabe(TimeOnly Zeitpunkt, int stundenZuPrüfen)   //Gibt je nach Stunden zu prüfen eine Ausgabe auf der Konsole aus
+        {
+            switch (stundenZuPrüfen) {
+                case 9:
+                    if (IstAusserhalbArbeitszeitUeberprüfen(Zeitpunkt)){
+                        Console.WriteLine("Da du nicht Länger als " + UhrzeitArbeitsende() + " Uhr arbeiten darfst, kannst du die Arbeitszeit von " + stundenZuPrüfen + " Stunden nicht erreichen!\n"); break;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Wenn du länger als " + Zeitpunkt + " Uhr arbeitest musst du 45 Minuten Pause machen!\n");
+                    }
+                    break;
+                case 10:
+                    if (IstAusserhalbArbeitszeitUeberprüfen(Zeitpunkt)){
+                        Console.WriteLine("Du kannst die Maximalarbeitszeit von 10 Stunden nicht erreichen, da der Zeitpunkt nach " + UhrzeitArbeitsende() + " Uhr liegt!");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Um " + Zeitpunkt + " Uhr sind die 10 Arbeitsstunden erreicht. Dann musst du Gehen! Erfolgreicher Tag heute!");
+                    }
+                    break;
+                default: Console.WriteLine("Wie hast du das denn geschafft? So soll das aber nicht sein! D:"); break;
+            }
+        }
+        
+        public static bool IstAusserhalbArbeitszeitUeberprüfen(TimeOnly zuUerberpruefendeZeit)  //Ueberprueft ob die Zeit innerhalb der Arbeitszeiten des deutschen Arbeitsrechts ist
         {
             if (zuUerberpruefendeZeit.Equals(Zeitrechner.standard))
             {
@@ -101,15 +108,13 @@ namespace Zeitrechner
                 return false;
             }
 
-            else if ((Zeitrechner.ConfigMindJaehrigAktiv || Zeitrechner.ConfigDualiAktiv ) == true && (zuUerberpruefendeZeit > Zeitrechner.achtzehnUhr || zuUerberpruefendeZeit < Zeitrechner.siebenUhr))
-            {
-                //Console.WriteLine("Der Zeitpunkt liegt außerhalb der gesetzlichen Zeit für Azubis und Dualis von 7 bis 18 Uhr!\n");
+            else if ((Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig || Zeitrechner.Profil == Settings.Profilauswahl.AzubiUndDuali) && (zuUerberpruefendeZeit > Zeitrechner.achtzehnUhr || zuUerberpruefendeZeit < Zeitrechner.siebenUhr))
+            { 
                 return true;
             }
             
-            else if (Zeitrechner.ConfigANAktiv == true && (zuUerberpruefendeZeit > Zeitrechner.zwanzigUhr || zuUerberpruefendeZeit < Zeitrechner.sechsUhr))
+            else if (Zeitrechner.Profil == Settings.Profilauswahl.Arbeitnehmer && (zuUerberpruefendeZeit > Zeitrechner.zwanzigUhr || zuUerberpruefendeZeit < Zeitrechner.sechsUhr))
             {
-                //Console.WriteLine("Der Zeitpunkt liegt außerhalb der gesetzlichen Arbeitszeit von 6 bis 20 Uhr!\n");
                 return true;
             }
             else
@@ -119,20 +124,21 @@ namespace Zeitrechner
 
         }
 
-        public static void AusgabeBerechneZeitpunktPause()
+        //Methoden zur Pause 
+        public static void AusgabeBerechneZeitpunktPause()  //Gibt den spätesten Zeitpunkt aus, wann eine Pause gemacht werden muss
         {
             //Berechnet den spätesten Pausenzeitpunkt und gibt ihn auf der Konsole aus 
-            TimeOnly ZeitpunktPause = berechneZeitpunktPause();
-            if (ZeitpunktPause.Equals(Zeitrechner.standard))
+            TimeOnly zeitpunktPause = berechneZeitpunktPause();
+            if (zeitpunktPause.Equals(Zeitrechner.standard))
             {
                 Console.WriteLine("\nDu musst heute keine Pause machen, da der Zeitpunkt nach der Erlaubten Arbeitszeit wäre!\n");
                 return;
             }
-            Console.WriteLine("Du musst spätestens um " + berechneZeitpunktPause() + " Uhr eine Pause machen");
+            Console.WriteLine("Du musst spätestens um " + zeitpunktPause + " Uhr eine Pause machen");
         }
 
-        public static TimeOnly berechneZeitpunktPause()
-        {   //Berechnet den Zeitpunkt wann spätestens eine Pause gemacht werden muss (4,5 Stunden bzw. 6 Stunden)
+        public static TimeOnly berechneZeitpunktPause() //Berechnet den Zeitpunkt wann spätestens eine Pause gemacht werden muss (4,5 Stunden bzw. 6 Stunden)
+        {   
 
             try
             {
@@ -145,7 +151,7 @@ namespace Zeitrechner
 
                 TimeOnly arbeitsbeginn = Zeitrechner.Speicher[0];
 
-                if (Zeitrechner.ConfigMindJaehrigAktiv == true)
+                if (Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
                 {
                     TimeOnly MJZeitpunkt30MinPause = arbeitsbeginn.Add(Zeitrechner.vierandhalbStunden);
                     
@@ -176,11 +182,26 @@ namespace Zeitrechner
             }
         }
 
+        public static TimeSpan BerechnePausenlaenge()
+        {
+            return BerechnePausenlaenge(Zeitrechner.Speicher[1], Zeitrechner.Speicher[2]);
+        }
 
+        public static TimeSpan BerechnePausenlaenge(TimeOnly pausenbeginn, TimeOnly pausenende) //Berechnet die Pausenlänge 
+        {
+            return pausenende - pausenbeginn;
+        }
+
+        public static TimeOnly BerechneArbeitsbeginnUndPause()
+        {
+            return Zeitrechner.Speicher[0].Add(+BerechnePausenlaenge());
+        }
+
+        //Methoden zum Pauschalen Berechnen
         public static void PauschalBerechnen30Minuten() //Berechnet den Pausenzeitpunkt mit einer Pauschalpausenlänge von 30 Minuten 
         {
             //Würde ja theoretisch schon gehen da azubis auch gleitzeitkonto haben und nach 4,5 stunden nur 30 minuten und erst nach 6 stunden 60 minuten machen müssen
-            if (Zeitrechner.ConfigMindJaehrigAktiv == true)
+            if (Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
             {
                 Console.WriteLine("Du bist noch Minerjährig und musst 60 Minuten Pause machen. Du kannst diese Pauschalberechnung nicht durchführen!");
                 return;
@@ -189,9 +210,10 @@ namespace Zeitrechner
             PauschalBerechnen(Zeitrechner.Minuten30);
 
         }
+       
         public static void PauschalBerechnen45Minuten() //Berechnet den Pausenzeitpunkt mit einer Pauschalpausenlänge von 45 Minuten 
         {
-            if (Zeitrechner.ConfigMindJaehrigAktiv == true)
+            if (Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig)
             {
                 Console.WriteLine("Du bist noch Minerjährig und musst 60 Minuten Pause machen. Du kannst diese Pauschalberechnung nicht durchführen!\n");
                 return;
@@ -199,6 +221,7 @@ namespace Zeitrechner
             Console.WriteLine("Die Pauschalberechnung mit 45 Minuten Pause wird durchgeführt\n");
             PauschalBerechnen(Zeitrechner.Minuten45);
         }
+
         public static void PauschalBerechnen60Minuten() //Berechnet den Pausenzeitpunkt mit einer Pauschalpausenlänge von 60 Minuten
         {
             Console.WriteLine("Die Pauschalberechnung mit 60 Minuten Pause wird durchgeführt\n");
@@ -217,7 +240,7 @@ namespace Zeitrechner
 
             AusgabeBerechneZeitpunktPause();
 
-            TimeOnly ArbeitsbeginnUndPause = arbeitsbeginn.Add(pausenlaenge);
+            TimeOnly ArbeitsbeginnUndPause = BerechneArbeitsbeginnUndPause();
 
             TimeOnly FrühstesArbeitsende = ArbeitsbeginnUndPause.Add(Zeitrechner.regelarbeitszeit);
             Console.WriteLine("Um " + FrühstesArbeitsende + " Uhr ist die Regelarbeitszeit erreicht");
@@ -227,65 +250,84 @@ namespace Zeitrechner
                 return;
             }
 
+            //Funktion unnötig??
+            //if (Zeitrechner.ConfigMindJaehrigAktiv == true)
+            //{
+            //    TimeOnly MindJhrgMaxArbeitszeit = ArbeitsbeginnUndPause.Add(Zeitrechner.achtStunden);
+            //    Console.WriteLine("Du darfst maximal bis " + MindJhrgMaxArbeitszeit + " Uhr arbeiten.\n");
+            //    return;
+            //}
 
-            if (Zeitrechner.ConfigMindJaehrigAktiv == true)
-            {
-                TimeOnly MindJhrgMaxArbeitszeit = ArbeitsbeginnUndPause.Add(Zeitrechner.achtStunden);
-                Console.WriteLine("Du darfst maximal bis " + MindJhrgMaxArbeitszeit + " Uhr arbeiten.\n");
-                return;
-            }
+            TimeOnly ZeitpunktNeunStundenErreicht = ArbeitsbeginnUndPause.Add(Zeitrechner.NeunStunden);
+
             if (pausenlaenge < Zeitrechner.Minuten45)
             {
-                //Berechnet wann 45 Minuten Pause Benötigt werden. 
-                TimeOnly Uhrzeit45MinutenPause = ArbeitsbeginnUndPause.Add(Zeitrechner.NeunStunden);
-
-                bool ZeitIstAusserhalb = IstAusserhalbArbeitszeitUeberprüfen(Uhrzeit45MinutenPause);
-
-
-                //Gibt die Uhrzeit aus, ab wann 45 Minuten Pause benötigt werden
-                if (Zeitrechner.ConfigDualiAktiv == true && ZeitIstAusserhalb == true)
-                {
-                    Console.WriteLine("Da du nicht länger als 18 Uhr arbeiten darfst kannst du die Arbeitszeit von 9 Stunden Nicht erreichen!\n");
-                    return;
-                }
-                else if(Zeitrechner.ConfigANAktiv == true && ZeitIstAusserhalb == true)
-                {
-                    Console.WriteLine("Da du nicht länger als 20 Uhr arbeiten darst kannst du die Arbeitszeit von 9 Stunden nicht erreichen!\n");
-                    return;                
-                }
-                else
-                {
-                    Console.WriteLine("Wenn du Länger als " + Uhrzeit45MinutenPause + " Uhr arbeitest, hast du due 9 Stunden erreicht und musst du 45 Minuten Pause machen!\n");
-                }
+                LangeArbeitszeitenAusgabe(ZeitpunktNeunStundenErreicht, 9);
             }
-            else
+            else if (IstAusserhalbArbeitszeitUeberprüfen(ZeitpunktNeunStundenErreicht) == false){
+                Console.WriteLine("Um " + ZeitpunktNeunStundenErreicht + " Uhr sind die 9 Stunden Arbeitszeit erreicht");
+            }
+            if (IstAusserhalbArbeitszeitUeberprüfen(ZeitpunktNeunStundenErreicht))
             {
-             TimeOnly ArbeitszeitNeunStunden = ArbeitsbeginnUndPause.Add(Zeitrechner.NeunStunden);
-             if (IstAusserhalbArbeitszeitUeberprüfen(ArbeitszeitNeunStunden))
-                {
-                    Console.WriteLine("Du kannst die Arbeitszeit von 9 Stunden nicht erreichen, da sie außerhalb der erlaubten Arbeitszeit wäre");
-                }
-                else
-                {
-                    Console.WriteLine("Um " + ArbeitszeitNeunStunden + " Uhr sind 9 Stunden Arbeitszeit erreicht");
-                    TimeOnly ArbeitszeitZehnStunden = ArbeitsbeginnUndPause.Add(Zeitrechner.zehnStunden);
-                    if (IstAusserhalbArbeitszeitUeberprüfen(ArbeitszeitZehnStunden))
-                    {
-                        Console.WriteLine("Du kannst die Maximalarbeitszeit von 10 Stunden nicht erreichen, da sie außerhalb der erlaubten Arbeitszeit wäre");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Um " + ArbeitszeitZehnStunden + " Uhr ist die Maximalarbeitszeit von 10 Stunden erreicht.");
-                    }
-                }
-                Console.WriteLine("");
+                return;
             }
+
+            TimeOnly ZeitZehnStundenErreicht = ArbeitsbeginnUndPause.Add(Zeitrechner.zehnStunden);
+            LangeArbeitszeitenAusgabe(ZeitZehnStundenErreicht, 10);
+
+
+
+            //if (pausenlaenge < Zeitrechner.Minuten45)
+            //{
+            //    //Berechnet wann 45 Minuten Pause Benötigt werden. 
+            //    TimeOnly Uhrzeit45MinutenPause = ArbeitsbeginnUndPause.Add(Zeitrechner.NeunStunden);
+
+            //    bool ZeitIstAusserhalb = IstAusserhalbArbeitszeitUeberprüfen(Uhrzeit45MinutenPause);
+
+
+            //    //Gibt die Uhrzeit aus, ab wann 45 Minuten Pause benötigt werden
+            //    if (Zeitrechner.ConfigDualiAktiv == true && ZeitIstAusserhalb == true)
+            //    {
+            //        Console.WriteLine("Da du nicht länger als 18 Uhr arbeiten darfst kannst du die Arbeitszeit von 9 Stunden Nicht erreichen!\n");
+            //        return;
+            //    }
+            //    else if(Zeitrechner.ConfigANAktiv == true && ZeitIstAusserhalb == true)
+            //    {
+            //        Console.WriteLine("Da du nicht länger als 20 Uhr arbeiten darst kannst du die Arbeitszeit von 9 Stunden nicht erreichen!\n");
+            //        return;                
+            //    }
+            //    else
+            //    {
+            //        Console.WriteLine("Wenn du Länger als " + Uhrzeit45MinutenPause + " Uhr arbeitest, hast du due 9 Stunden erreicht und musst du 45 Minuten Pause machen!\n");
+            //    }
+            //}
+            //else
+            //{
+            // TimeOnly ArbeitszeitNeunStunden = ArbeitsbeginnUndPause.Add(Zeitrechner.NeunStunden);
+            // if (IstAusserhalbArbeitszeitUeberprüfen(ArbeitszeitNeunStunden))
+            //    {
+            //        Console.WriteLine("Du kannst die Arbeitszeit von 9 Stunden nicht erreichen, da sie außerhalb der erlaubten Arbeitszeit wäre");
+            //    }
+            //    else
+            //    {
+            //        Console.WriteLine("Um " + ArbeitszeitNeunStunden + " Uhr sind 9 Stunden Arbeitszeit erreicht");
+            //        TimeOnly ArbeitszeitZehnStunden = ArbeitsbeginnUndPause.Add(Zeitrechner.zehnStunden);
+            //        if (IstAusserhalbArbeitszeitUeberprüfen(ArbeitszeitZehnStunden))
+            //        {
+            //            Console.WriteLine("Du kannst die Maximalarbeitszeit von 10 Stunden nicht erreichen, da sie außerhalb der erlaubten Arbeitszeit wäre");
+            //        }
+            //        else
+            //        {
+            //            Console.WriteLine("Um " + ArbeitszeitZehnStunden + " Uhr ist die Maximalarbeitszeit von 10 Stunden erreicht.");
+            //        }
+                //}
+                Console.WriteLine("");
+            //}
 
 
 
 
         }
-
 
         public static void ArbeitszeitBerechnen() //Berechnet die Arbeitszeit in Stunden
         {
@@ -311,29 +353,29 @@ namespace Zeitrechner
                 TimeOnly pausenende = Zeitrechner.Speicher[2];
                 TimeOnly heimgehzeit = Zeitrechner.Speicher[3];
 
+                //unnötig? da die zeiten bereits in der Eingabe überprüft werden 
                 if (IstAusserhalbArbeitszeitUeberprüfen(ankunftszeit) || IstAusserhalbArbeitszeitUeberprüfen(heimgehzeit))
                 {
                     Console.WriteLine("Die eingegebenen Zeitpunkte im Speicher sind außerhalb der möglichen Arbeitszeit");
                     return;
                 }
-                
+
                 //Berechnet die Pausenlänge
-                TimeSpan pausenlaenge = pausenende - pausenbeginn;
+                TimeSpan pausenlaenge = BerechnePausenlaenge();
                 Console.WriteLine("Du hast " + pausenlaenge + " Minuten pause gemacht");
 
                 //Arbeitsbeginn wird zur einfachen berechnung um pausenzeit nach hinten verschoben
-                TimeOnly ArbeitsbeginnUndPause = ankunftszeit.Add(+pausenlaenge);
+                TimeOnly ArbeitsbeginnUndPause = BerechneArbeitsbeginnUndPause();
 
                 TimeSpan Arbeitslaenge = heimgehzeit - ArbeitsbeginnUndPause;
                 TimeSpan ZeitImUnternehmen = heimgehzeit - ankunftszeit;
 
 
-                //Console.WriteLine("Du warst " +  ZeitImUnternehmen + " im Unternehmen");
                 Console.WriteLine("Arbeitszeit: " + Arbeitslaenge + " Stunden");
                 
-                if ((Zeitrechner.ConfigDualiAktiv || Zeitrechner.ConfigANAktiv) == true && Arbeitslaenge < Zeitrechner.sechsStunden)
+                if ((Zeitrechner.Profil == Settings.Profilauswahl.AzubiUndDuali || Zeitrechner.Profil == Settings.Profilauswahl.Arbeitnehmer) && Arbeitslaenge < Zeitrechner.sechsStunden)
                 {
-                    Console.WriteLine("Du musst keine Pause machen, da ");
+                    Console.WriteLine("Du musst keine Pause machen, da deine Arbeitslänge unter 6 Stunden ist");
                 }
                 
                 if (Arbeitslaenge < Zeitrechner.regelarbeitszeit)
@@ -349,7 +391,7 @@ namespace Zeitrechner
                 else{
                     Console.WriteLine("Die Regelarbeitszeit ist um " + ArbeitsbeginnUndPause.Add(Zeitrechner.regelarbeitszeit) + " Uhr erreicht");
                 }
-                if (Zeitrechner.ConfigMindJaehrigAktiv && Arbeitslaenge > Zeitrechner.achtStunden)
+                if (Zeitrechner.Profil == Settings.Profilauswahl.Minderjaehrig && Arbeitslaenge > Zeitrechner.achtStunden)
                 {
                     Console.WriteLine("Du darfst nicht so lange arbeiten! du darfst maximal bis " + (ArbeitsbeginnUndPause.Add(Zeitrechner.achtStunden)) + " Uhr arbeiten.");
                 }
@@ -368,8 +410,6 @@ namespace Zeitrechner
 
             }
             
-
-
         }
 
 
