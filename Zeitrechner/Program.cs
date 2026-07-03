@@ -44,8 +44,6 @@ class Zeitrechner()
     internal static TimeSpan Minuten60 = new TimeSpan(0, 60, 0);
     internal static TimeSpan regelarbeitszeit = new TimeSpan(7,36,0);
 
-    //Globale Config / Profil
-
     internal static Settings.Profilauswahl Profil = Settings.getSelectedProfile(); //Am Programmstart entsprechendes Profil laden
 
 
@@ -58,10 +56,10 @@ class Zeitrechner()
     protected static void SpeicherAusgeben()
     {
         SpeicherAusgeben(Speicher);
-    }
-    protected static void SpeicherAusgeben(TimeOnly[] Speicher)
+    }   //Konstruktor ohne Parameter zum Ausgeben vom Speicherstand
+    
+    protected static void SpeicherAusgeben(TimeOnly[] Speicher) //Gibt den aktuellen Speicherstand aus
     {
-        //Gibt den aktuellen Speicherstand mit hinweis auf fehlende Einträge aus 
         TimeOnly standard = new TimeOnly();
 
         Console.WriteLine("Aktueller Speicherzustand:");
@@ -89,22 +87,16 @@ class Zeitrechner()
                         break;
                 }
             }
-
         }
-
         Console.WriteLine('\n');
-
     }
-
 
     public static void menueAufrufen()
     {
         menueAufrufen(Speicher);
     }
-    public static void menueAufrufen(TimeOnly[] Speicher)
+    public static void menueAufrufen(TimeOnly[] Speicher)   //Zentrales Menü zur Programmverwaltung! Steuert das Programm
     {
-        //Zentrales Menü zur Programmverwaltung! Steuert das Programm
-        
         int eingabe = (int)Reader.readMenueChoiceFromConsole();
         switch (eingabe)
         {
@@ -121,8 +113,7 @@ class Zeitrechner()
                 Speicher[0] = Reader.readTimeFromConsole();
                 Console.Clear();
                 SpeicherAusgeben(Speicher);
-                MenueBefehleAusgeben();
-                
+                MenueBefehleAusgeben();           
                 break;
 
             case 2: //Pausenstart eintragen 
@@ -131,7 +122,6 @@ class Zeitrechner()
                 Console.Clear();
                 SpeicherAusgeben(Speicher);
                 MenueBefehleAusgeben();
-
                 break;
 
             case 3: //pausenende Eintragen 
@@ -150,22 +140,22 @@ class Zeitrechner()
                 MenueBefehleAusgeben();
                 break;
 
-            case 5: //Zeitberechnung durchführen
+            case 5: //Zeitberechnung durchführen / Zeitberechnungsmodul starten
                 Console.WriteLine("\nWelche Zeitberechnung möchten sie Durchführen?");
                 berechnungsmöglichkeitenAusgeben();
                 break;
 
-            case 6:
-                //Settings Anpassen
+            case 6: //Settings Anpassen TODO
+
                 break;
 
-            case 7://Hier vielleicht Details zum Speicher als Feature
+            case 7: //Konsolenfenster Aufrüumen
                 Console.Clear();
                 SpeicherAusgeben(Speicher);
                 MenueBefehleAusgeben();
                 break;
 
-            case 8:
+            case 8: //Programmtutorial Starten
                 Console.Clear();
                 SpeicherAusgeben(Speicher);
                 MenueBefehleAusgeben();
@@ -173,7 +163,7 @@ class Zeitrechner()
                 Tutorial erklärung = new Tutorial();
                 break;
 
-            case 9:
+            case 9: //Zentraler Fehler, startet Menü neu  
                 Console.Clear();
                 SpeicherAusgeben(Speicher);
                 MenueBefehleAusgeben();
@@ -201,7 +191,7 @@ class Zeitrechner()
             menueEingabeBerechnung = Reader.readMenueChoiceFromConsole();
             switch (menueEingabeBerechnung)
             {
-                case 0:
+                case 0: //Zurück zum Menü gehen 
                     Console.WriteLine("zurück zum Menü");
                     Thread.Sleep(500);
                     Console.Clear();
@@ -210,30 +200,31 @@ class Zeitrechner()
                     menueAufrufen(Speicher);
                     return;
 
-                case 1:
+                case 1: //Mit entsprechenden Werten berechnen 
                     Berechner.BerechneMitWerten();
                     break;
                 
-                 case 2:
+                 case 2:    //Zeitpunkt der Pause ausgeben
                     Berechner.AusgabeBerechneZeitpunktPause();
                     break;
 
-                case 3: 
+                case 3:     //Pauschalberechnung mit 30 Minuten durchführen 
                     Berechner.PauschalBerechnen30Minuten();
                     break;
 
-                case 4:
+                case 4: //Pauschalberechnung mit 45 Minuten durchführen 
                     Berechner.PauschalBerechnen45Minuten();
                     break;
 
-                case 5:
+                case 5: //Arbeitszeit mit angegebener Pause berechnen 
                     Berechner.ArbeitszeitBerechnen();
                     break;
 
-                 case 6:
+                 case 6:    //Pauschalberechnug mit 60 Minuten durchführen 
                     Berechner.PauschalBerechnen60Minuten();
                     break;
-                case 7:
+
+                case 7: //Fenster aufräumen / leeren
                     berechnungsmöglichkeitenAusgeben();
                     break;
 
@@ -244,7 +235,7 @@ class Zeitrechner()
         } while (menueEingabeBerechnung != 0);
     }
 
-    public static void Main(String[] args)
+    public static void Main(String[] args)  //Ausführung bei Programmstart
     {
         Console.Title = "Florians Zeitrechner";
         System.Console.WriteLine("Zeitrechner gestartet!");
