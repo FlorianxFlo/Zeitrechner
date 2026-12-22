@@ -1,4 +1,16 @@
 {
-Profile" : "Azubi
-hallo welt
+  "Profil": "AzubiundDuali",
+
+  "RegelarbeitszeitStunden": 7,
+  "RegelarbeitszeitMinuten" : 36,
+  
+  "AnkunftszeitStunden": 0,
+  "AnkunftszeitMinuten": 0,
+  
+  "PausenstartStunden": 0,
+  "PausenstartMinuten": 0,
+
+  "PausenlaengeStunden": 0,
+  "PausenlaengeMinuten": 0
+
 }

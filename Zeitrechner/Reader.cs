@@ -2,7 +2,7 @@
 {
     internal class Reader
     {
-        public static int ReadMenueChoiceFromConsole()  //Liest die Menüwahl ein
+        public static int ReadMenueChoiceFromConsole(int maxAnzahl)  //Liest die Menüwahl ein
         {
             try
             {
@@ -13,17 +13,21 @@
                     return 0;
                 }
                 int eingabeAlsInt = int.Parse(eingabe);
+                if (eingabeAlsInt > maxAnzahl)
+                {
+                    throw new ArgumentOutOfRangeException();
+                }
                 return eingabeAlsInt;
             }
 
             catch (ArgumentOutOfRangeException){
                 Console.WriteLine("Diese Option gibt es nicht!");
-                return ReadMenueChoiceFromConsole();
+                return ReadMenueChoiceFromConsole(maxAnzahl);
             }
 
             catch (System.FormatException){
                 Console.WriteLine("Keine Valide eingabe!");
-                return ReadMenueChoiceFromConsole();
+                return ReadMenueChoiceFromConsole(maxAnzahl);
             }
             
             catch (Exception){
@@ -45,7 +49,7 @@
                 if (stundeString == "exit" || stundeString == "Exit"){
                     System.Console.WriteLine("Gehe zurück zum Hauptmenü!");
                     Thread.Sleep(500);
-                    return Zeitrechner.standard;
+                    return Zeitrechner.Standard;
                 }
 
                 int stunde = int.Parse(stundeString);
@@ -58,7 +62,7 @@
                 string minuteString = System.Console.ReadLine();
                 if (minuteString == "exit" || minuteString == "Exit"){
                     System.Console.WriteLine("gehe Zurück zum Hauptmenü");
-                    return Zeitrechner.standard;
+                    return Zeitrechner.Standard;
                 }
 
                 int minute = int.Parse(minuteString);

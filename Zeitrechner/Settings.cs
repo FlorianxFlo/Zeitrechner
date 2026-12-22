@@ -1,4 +1,7 @@
-﻿namespace Zeitrechner
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Zeitrechner
 {
     internal static class Settings
     {
@@ -10,20 +13,15 @@
             Arbeitnehmer
         }
 
-
         internal static Profilauswahl GetSelectedProfile()
         {
             return Profilauswahl.AzubiUndDuali;
         }
 
-        internal static int GetProfileAsInt() {
-            int Profil = (int)Zeitrechner.Profil;
-            return Profil; 
-        }
 
         internal static TimeOnly[] GetPersistenterSpeicher() //übergibt den Persistenten speicher aus, aber nur über einen zwischenspeicher, um veränderungen am Persistenten speicher zu verhindern
         {
-            TimeOnly[] übergabeSpeicher = new TimeOnly[4];
+            TimeOnly[] übergabeSpeicher = new TimeOnly[PersistenterSpeicher.Length];
 
             for(int i = 0; i < PersistenterSpeicher.Length; i++)
             {
@@ -32,78 +30,30 @@
             return übergabeSpeicher;
         }
 
+        internal static void profilAendern()
+        {
+            System.Console.WriteLine("Vefügbahre Befehle: \n0: Zurück zum Menü \n1: Profil einstellen: Minderjährig \n2: Profil einstellen: Azubi oder Duali \n3: Profil einstellen: Arbeitnehmer \n");
 
+            int auswahl = Reader.ReadMenueChoiceFromConsole(4);
 
-        //internal static void ProfilAusJsonLaden()
-        //{
-        //    IstJsonVorhanden();
-        //}
-
-        //private static bool IstJsonVorhanden()
-        //{
-        //    string path = "C:\\source\\Zeitrechner\\Zeitrechner\\ZeitrechnerEinstellungen.json";
-        //    if (File.Exists(path) == true)
-        //    {
-        //        //Console.WriteLine("Datei gefunden!");
-        //        Thread.Sleep(1000);
-        //        return true;
-        //    }
-        //    else
-        //    {
-        //        string profile = "test";
-        //        List<string> test = new List<string> { "{", """Profile" : "Azubi""", """hallo welt""", "}"};
-        //        System.Text.Json.JsonSerializer(profile);
-        //        File.WriteAllLines(path, test);
-        //        return false;
-        //    }
-
-
- //           {
- //               "Profil" : "Azubi",
- // "Regelarbeitszeit" : {
- //                   "Stunden" : 7,
- //   "Minuten" : 26
- //  } ,
- // "Arbeitsbeginn" : {
- //
- //               }
- //           }
-        //}
-
-        //public static void ProfilLaden()
-        //{
-        //    Zeitrechner.ConfigMindJaehrigAktiv = false;
-        //    Zeitrechner.ConfigDualiAktiv = false;
-        //    Zeitrechner.ConfigANAktiv = false;
-        //    if (GetProfileAsInt().Equals(0))
-        //    {
-        //        Zeitrechner.ConfigMindJaehrigAktiv = true;
-        //        return;
-        //    }
-        //    else if (GetProfileAsInt().Equals(1))
-        //    { 
-        //        Zeitrechner.ConfigDualiAktiv = true;
-        //        return;
-        //    }
-        //    else if (GetProfileAsInt().Equals(1))
-        //    { 
-        //        Zeitrechner.ConfigANAktiv = true;
-        //        return;
-        //    }
-        //    else
-        //    {
-        //        Console.WriteLine("Ein Fehler ist aufgetreten! Es konnte Kein Profil geladen Werden! Es wird das Profil: Regulärer Arbeitnehmer geladen. Um dies zu ändern, passen sie die Appsettings an.");
-        //        Zeitrechner.ConfigANAktiv = true;
-        //        return;
-        //    }
-        //}
-
-
-
+            switch (auswahl)
+            {
+                case 0:Zeitrechner.zurueckZumMenue(); return;
+                case 1: Zeitrechner.Profil = Profilauswahl.Minderjaehrig;
+                    Console.WriteLine("Das Profil wurde auf Minderjährig umgestellt!");
+                    break;
+                case 2: Zeitrechner.Profil = Profilauswahl.AzubiUndDuali;
+                    Console.WriteLine("Das Profil wurde auf Azubi oder Duali umgestellt!");
+                    break;
+                case 3: Zeitrechner.Profil = Profilauswahl.Arbeitnehmer;
+                    Console.WriteLine("Das Profil wurde auf Arbeitnehmer umgestellt!");
+                    Thread.Sleep(300);
+                    Zeitrechner.zurueckZumMenue();
+                    break;
+            }
+        }
+        
 
 
     }
-
-
-    
 }
