@@ -52,8 +52,17 @@ namespace Zeitrechner
                     break;
             }
         }
-        
 
 
+        internal static int UhrzeitArbeitsende()    //Gibt die Maxialarbeitszeit je Profil als int zurück
+        {
+            switch (Zeitrechner.Profil)
+            {
+                case Settings.Profilauswahl.Minderjaehrig: return 18;
+                case Settings.Profilauswahl.AzubiUndDuali: return 18;
+                case Settings.Profilauswahl.Arbeitnehmer: return 20;
+                default: return 0;
+            }
+        }
     }
 }

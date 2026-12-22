@@ -36,7 +36,7 @@
             }
         }
 
-        public static TimeOnly ReadTimeFromConsole()    //Liest die Zeit von der Konsole ein
+        public static TimeOnly? ReadTimeFromConsole()    //Liest die Zeit von der Konsole ein
         { 
             try
             {
@@ -49,7 +49,7 @@
                 if (stundeString == "exit" || stundeString == "Exit"){
                     System.Console.WriteLine("Gehe zurück zum Hauptmenü!");
                     Thread.Sleep(500);
-                    return Zeitrechner.Standard;
+                    return null;
                 }
 
                 int stunde = int.Parse(stundeString);
@@ -62,7 +62,7 @@
                 string minuteString = System.Console.ReadLine();
                 if (minuteString == "exit" || minuteString == "Exit"){
                     System.Console.WriteLine("gehe Zurück zum Hauptmenü");
-                    return Zeitrechner.Standard;
+                    return null;
                 }
 
                 int minute = int.Parse(minuteString);
@@ -85,7 +85,7 @@
                     return eingeleseneZeit;
                 }
             }
-
+            
             catch (ArgumentOutOfRangeException){
                 Console.WriteLine("Sie haben keine Valide Zeit eingegeben! Versuchen sie es erneut\n");
                 return ReadTimeFromConsole();

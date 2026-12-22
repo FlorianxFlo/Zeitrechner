@@ -9,7 +9,6 @@ namespace Zeitrechner
 {
      class Einstellungen
     {
-
         Settings.Profilauswahl profilEingelesen;
         TimeOnly regelarbeitszeit;
         TimeOnly ankunftszeit;
@@ -21,7 +20,6 @@ namespace Zeitrechner
             this.profilEingelesen = profil;
             this.regelarbeitszeit = regelarbeitszeit;
         }
-        
     }
 
     class Testing
